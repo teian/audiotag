@@ -1,4 +1,4 @@
-%{!?version:%global version 1.0.0}
+%{!?version:%global version 1.1.0}
 Name: audiotag
 Version: %{version}
 Release: 1%{?dist}

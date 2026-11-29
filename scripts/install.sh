@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 PREFIX=${PREFIX:-/usr/local}
 DESTDIR=${DESTDIR:-}
-VERSION=${VERSION:-1.0.0}
+VERSION=${VERSION:-1.1.0}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$work/audiotag" ./cmd/audiotag

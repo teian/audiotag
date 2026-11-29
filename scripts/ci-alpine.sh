@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 mkdir -p dist/ci dist/apk/keys
 go run scripts/source.go --output dist/ci/alpine-source.tar.gz
 docker run --rm \
- -e VERSION="${VERSION:-1.0.0}" -e SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}" \
+ -e VERSION="${VERSION:-1.1.0}" -e SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}" \
  -e GOTOOLCHAIN="$(go env GOVERSION)" \
  -v "$PWD/dist/ci/alpine-source.tar.gz:/source.tar.gz:ro" \
  -v "$PWD/dist/apk:/out" alpine:3.24 sh -eu -c '

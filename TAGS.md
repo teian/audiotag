@@ -1,6 +1,6 @@
 # Supported tags by file format
 
-This is the reference for AudioTag 1.0.0. The tables list every built-in text
+This is the reference for AudioTag 1.1.0. The tables list every built-in text
 mapping in the implementation. Custom tag names are also supported, so there
 is no finite whitelist of all possible tags. Native JSON exposes metadata that
 has no convenient text mapping; that does not imply a semantic editor for every

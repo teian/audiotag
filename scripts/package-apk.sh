@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 command -v abuild >/dev/null || { echo 'Run on Alpine with alpine-sdk and Go installed' >&2; exit 1; }
-VERSION=${VERSION:-1.0.0}
+VERSION=${VERSION:-1.1.0}
 root=$(pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT HUP INT TERM

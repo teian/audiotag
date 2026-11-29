@@ -9,7 +9,7 @@ import (
 
 //go:embed completions/*
 var completions embed.FS
-var version = "1.0.0"
+var version = "1.1.0"
 
 func main() {
 	args := os.Args[1:]

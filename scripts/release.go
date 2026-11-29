@@ -30,7 +30,7 @@ func main() {
 func run() error {
 	version := os.Getenv("VERSION")
 	if version == "" {
-		version = "1.0.0"
+		version = "1.1.0"
 	}
 	for _, c := range version {
 		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || strings.ContainsRune(".-_", c)) {

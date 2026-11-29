@@ -285,7 +285,7 @@ go run ./cmd/task test
 go run ./cmd/task check
 go run ./cmd/task release
 # Limit builds or change version:
-VERSION=1.0.0 TARGETS='linux/amd64 darwin/arm64 windows/amd64 freebsd/amd64' \
+VERSION=1.1.0 TARGETS='linux/amd64 darwin/arm64 windows/amd64 freebsd/amd64' \
   go run ./cmd/task release
 ```
 
@@ -368,8 +368,8 @@ covers every asset including the manifest.
 To release a committed version containing these workflows:
 
 ```sh
-git tag -a v1.0.0 -m 'AudioTag 1.0.0'
-git push origin v1.0.0
+git tag -a v1.1.0 -m 'AudioTag 1.1.0'
+git push origin v1.1.0
 ```
 
 Only the publishing job receives `contents: write` through `GITHUB_TOKEN`.
@@ -387,7 +387,7 @@ access (the output directory must not already exist):
 
 ```sh
 go run scripts/publish-release.go --input dist/release-input \
-  --output dist/release-assets --version 1.0.0 --commit FULL_COMMIT_SHA
+  --output dist/release-assets --version 1.1.0 --commit FULL_COMMIT_SHA
 ```
 
 The container packaging checks can also be run locally with Docker and Go:

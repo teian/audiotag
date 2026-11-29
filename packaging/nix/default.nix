@@ -1,4 +1,4 @@
-{ lib, buildGoLatestModule, version ? "1.0.0" }:
+{ lib, buildGoLatestModule, version ? "1.1.0" }:
 buildGoLatestModule {
   pname = "audiotag";
   inherit version;

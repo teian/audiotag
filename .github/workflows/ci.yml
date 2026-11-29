@@ -9,7 +9,7 @@ on:
     inputs:
       version:
         type: string
-        default: '1.0.0'
+        default: '1.1.0'
       ref:
         type: string
         default: ''
@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 env:
-  VERSION: ${{ inputs.version || '1.0.0' }}
+  VERSION: ${{ inputs.version || '1.1.0' }}
   SOURCE_DATE_EPOCH: ${{ inputs.source_date_epoch || '0' }}
 
 concurrency:

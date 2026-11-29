@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-VERSION=${VERSION:-1.0.0}
+VERSION=${VERSION:-1.1.0}
 ARCH=${ARCH:-$(go env GOARCH)}
 case "$ARCH" in amd64) debarch=amd64;; arm64) debarch=arm64;; arm) debarch=armhf;; 386) debarch=i386;; riscv64) debarch=riscv64;; ppc64le) debarch=ppc64el;; *) echo "Unsupported Debian architecture: $ARCH" >&2; exit 1;; esac
 work=$(mktemp -d)

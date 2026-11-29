@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 command -v rpmbuild >/dev/null || { echo 'Install rpm-build first' >&2; exit 1; }
-VERSION=${VERSION:-1.0.0}
+VERSION=${VERSION:-1.1.0}
 ARCH=${ARCH:-$(go env GOARCH)}
 case "$ARCH" in amd64) rpmarch=x86_64;; arm64) rpmarch=aarch64;; arm) rpmarch=armv7hl;; 386) rpmarch=i686;; riscv64) rpmarch=riscv64;; ppc64le) rpmarch=ppc64le;; *) echo "Unsupported RPM architecture: $ARCH" >&2; exit 1;; esac
 work=$(mktemp -d)

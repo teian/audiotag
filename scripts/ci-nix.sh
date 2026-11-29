@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 mkdir -p dist/ci
 go run scripts/source.go --output dist/ci/nix-source.tar.gz
 docker run --rm \
- -e VERSION="${VERSION:-1.0.0}" \
+ -e VERSION="${VERSION:-1.1.0}" \
  -e SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}" \
  -v "$PWD/dist/ci/nix-source.tar.gz:/source.tar.gz:ro" \
  -v "$PWD/dist:/out" nixos/nix:latest sh -eu -c '

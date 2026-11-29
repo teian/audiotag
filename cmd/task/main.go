@@ -111,7 +111,7 @@ func build(output string, env map[string]string) error {
 		env = map[string]string{}
 	}
 	env["CGO_ENABLED"] = "0"
-	return command(env, "go", "build", "-buildvcs=false", "-trimpath", "-ldflags", "-s -w -X main.version="+value("VERSION", "1.0.0"), "-o", output, "./cmd/audiotag")
+	return command(env, "go", "build", "-buildvcs=false", "-trimpath", "-ldflags", "-s -w -X main.version="+value("VERSION", "1.1.0"), "-o", output, "./cmd/audiotag")
 }
 func copyFile(src, dst string, mode os.FileMode) error {
 	if err := os.MkdirAll(filepath.Dir(dst), 0755); err != nil {
@@ -200,7 +200,7 @@ func deb() error {
 	if err = os.MkdirAll(filepath.Join(work, "DEBIAN"), 0755); err != nil {
 		return err
 	}
-	version := value("VERSION", "1.0.0")
+	version := value("VERSION", "1.1.0")
 	control := fmt.Sprintf("Package: audiotag\nVersion: %s\nSection: sound\nPriority: optional\nArchitecture: %s\nMaintainer: AudioTag maintainers <audiotag@example.invalid>\nDescription: Native lossless audio and audiobook metadata CLI\n Standalone Go tag editor with shell completions and no runtime dependencies.\n", version, debian)
 	if err = os.WriteFile(filepath.Join(work, "DEBIAN/control"), []byte(control), 0644); err != nil {
 		return err
