@@ -3,6 +3,7 @@ package release
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 )
@@ -28,6 +29,19 @@ func TestPublishFailureRetryAndPublicImmutability(t *testing.T) {
 		b, _ := json.Marshal(map[string]any{"tag_name": "v1.2.3", "draft": draft, "assets": a})
 		return b
 	}
+	checkNotes := func(args []string) {
+		t.Helper()
+		for i, arg := range args {
+			if arg == "--notes-file" && i+1 < len(args) {
+				b, err := os.ReadFile(args[i+1])
+				if err != nil || !strings.Contains(string(b), "- Fixed a thing.") || !strings.Contains(string(b), "releases/download/v1.2.3/audiotag-1.2.3-linux-amd64.tar.gz") {
+					t.Fatalf("release description lacks changelog or downloads: %v %s", err, b)
+				}
+				return
+			}
+		}
+		t.Fatalf("release description not supplied: %v", args)
+	}
 	run := func(args ...string) ([]byte, error) {
 		switch args[0] {
 		case "api":
@@ -43,6 +57,7 @@ func TestPublishFailureRetryAndPublicImmutability(t *testing.T) {
 			case "create":
 				exists = true
 				draft = true
+				checkNotes(args)
 			case "upload":
 				uploads++
 				if failUpload {
@@ -51,13 +66,14 @@ func TestPublishFailureRetryAndPublicImmutability(t *testing.T) {
 			case "edit":
 				edits++
 				draft = false
+				checkNotes(args)
 			default:
 				t.Fatal(args)
 			}
 		}
 		return nil, nil
 	}
-	publish := func() error { return Publish(output, "1.2.3", strings.Repeat("a", 40), "owner/repo", run) }
+	publish := func() error { return Publish(output, root, "1.2.3", strings.Repeat("a", 40), "owner/repo", run) }
 	if err := publish(); err == nil || !draft || edits != 0 {
 		t.Fatalf("failed upload published: %v", err)
 	}
@@ -83,8 +99,37 @@ func TestPublishDoesNotTreatAuthorizationFailureAsMissing(t *testing.T) {
 	input, output, root := fixture(t)
 	Stage(input, output, root, "1.2.3", strings.Repeat("a", 40))
 	calls := 0
-	err := Publish(output, "1.2.3", strings.Repeat("a", 40), "owner/repo", func(...string) ([]byte, error) { calls++; return []byte("HTTP 403"), fmt.Errorf("forbidden") })
+	err := Publish(output, root, "1.2.3", strings.Repeat("a", 40), "owner/repo", func(...string) ([]byte, error) { calls++; return []byte("HTTP 403"), fmt.Errorf("forbidden") })
 	if err == nil || calls != 1 {
 		t.Fatal("attempted mutation after authorization failure")
+	}
+}
+
+func TestNotesListEveryAssetAndRequireChangelog(t *testing.T) {
+	input, output, root := fixture(t)
+	if err := Stage(input, output, root, "1.2.3", strings.Repeat("a", 40)); err != nil {
+		t.Fatal(err)
+	}
+	assets, _ := Inventory(output)
+	notes, err := Notes(root, "1.2.3", "owner/repo", assets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range assets {
+		if !strings.Contains(notes, "(https://github.com/owner/repo/releases/download/v1.2.3/"+a.Name+")") {
+			t.Fatalf("asset %s not linked", a.Name)
+		}
+	}
+	if !strings.Contains(notes, "- Fixed a thing.") || strings.Contains(notes, "Older") || strings.Contains(notes, "2026-01-02") {
+		t.Fatalf("wrong changelog section:\n%s", notes)
+	}
+	if _, err = Notes(root, "1.2.4", "owner/repo", assets); err == nil {
+		t.Fatal("missing changelog section accepted")
+	}
+	if _, err = Notes(root, "1.2.3", "owner/repo", assets[1:]); err == nil {
+		t.Fatal("missing asset accepted")
+	}
+	if _, err = Notes(root, "1.2.3", "owner/repo", append(assets, Asset{Name: "extra.bin"})); err == nil {
+		t.Fatal("unlisted asset accepted")
 	}
 }

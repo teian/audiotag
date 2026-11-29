@@ -34,6 +34,7 @@ jobs:
         run: |
           [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo 'Use a stable vMAJOR.MINOR.PATCH tag'; exit 1; }
           commit=$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")
+          git show "$commit:CHANGELOG.md" | grep -Eq "^## \[?${RELEASE_TAG#v}\]?( |\$)" || { echo "Add a ## ${RELEASE_TAG#v} section to CHANGELOG.md"; exit 1; }
           printf 'tag=%s\nversion=%s\ncommit=%s\nepoch=%s\n' "$RELEASE_TAG" "${RELEASE_TAG#v}" "$commit" "$(git show -s --format=%ct "$commit")" >> "$GITHUB_OUTPUT"
   build:
     needs: prepare

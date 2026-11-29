@@ -28,6 +28,7 @@ func run() error {
 	output := flag.String("output", "dist/release-assets", "new staging directory")
 	version := flag.String("version", "", "stable release version")
 	commit := flag.String("commit", "", "full commit SHA")
+	notes := flag.String("notes", "", "also write the release description to this file")
 	publish := flag.Bool("publish", false, "publish verified assets using GH_TOKEN and GH_REPO")
 	flag.Parse()
 	if err := release.Stage(*input, *output, ".", *version, *commit); err != nil {
@@ -38,8 +39,21 @@ func run() error {
 		return err
 	}
 	fmt.Printf("Validated %d release assets\n", len(assets))
+	if *notes != "" {
+		repo := os.Getenv("GH_REPO")
+		if repo == "" {
+			repo = "OWNER/REPO"
+		}
+		text, err := release.Notes(".", *version, repo, assets)
+		if err != nil {
+			return err
+		}
+		if err = os.WriteFile(*notes, []byte(text), 0644); err != nil {
+			return err
+		}
+	}
 	if !*publish {
 		return nil
 	}
-	return release.Publish(*output, *version, *commit, os.Getenv("GH_REPO"), gh)
+	return release.Publish(*output, ".", *version, *commit, os.Getenv("GH_REPO"), gh)
 }

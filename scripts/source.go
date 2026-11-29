@@ -48,7 +48,7 @@ func run() error {
 	// Explicit roots exclude working audio, profiles, build output, and Git data.
 	roots := []string{
 		"cmd", "internal", "scripts", "packaging", "examples", ".github",
-		"go.mod", "default.nix", "README.md", "TAGS.md", "BENCHMARKS.md",
+		"go.mod", "default.nix", "README.md", "CHANGELOG.md", "TAGS.md", "BENCHMARKS.md",
 		"LICENSE", "NOTICE", "Go-BSD-3-Clause.txt", "CLA.md", "CONTRIBUTING.md", ".gitignore", ".gitattributes",
 	}
 	var files []string

@@ -37,6 +37,7 @@ func fixture(t *testing.T) (string, string, string) {
 	for _, name := range []string{"LICENSE", "NOTICE", "Go-BSD-3-Clause.txt"} {
 		os.WriteFile(filepath.Join(root, name), []byte(name), 0644)
 	}
+	os.WriteFile(filepath.Join(root, "CHANGELOG.md"), []byte("# Changelog\n\n## 1.2.3 - 2026-01-02\n\n- Fixed a thing.\n\n## 1.2.2\n\n- Older.\n"), 0644)
 	return input, filepath.Join(base, "output"), root
 }
 func TestCompleteInventoryAndPublicationGate(t *testing.T) {

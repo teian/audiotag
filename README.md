@@ -365,7 +365,9 @@ six RPMs, an Alpine APK and public signing key, a Nix store export, and legal
 notices. A manifest records the version, commit and asset hashes; `SHA256SUMS`
 covers every asset including the manifest.
 
-To release a committed version containing these workflows:
+To release a committed version containing these workflows, add its
+`## VERSION - DATE` section to [CHANGELOG.md](CHANGELOG.md), then tag it. The
+workflow stops before building if the section is missing:
 
 ```sh
 git tag -a v1.1.0 -m 'AudioTag 1.1.0'
@@ -374,7 +376,9 @@ git push origin v1.1.0
 
 Only the publishing job receives `contents: write` through `GITHUB_TOKEN`.
 It uploads to a draft, verifies the complete remote inventory and server-side
-SHA-256 digests, then publishes with generated release notes. Failed uploads
+SHA-256 digests, then publishes. The release description is the matching
+[CHANGELOG.md](CHANGELOG.md) section followed by download tables that link
+every asset. Failed uploads
 leave a draft: rerun the failed job to reuse its artifacts, or manually dispatch
 the workflow with the existing tag to rebuild. Published assets are never
 overwritten; a rerun succeeds only if all assets still match. Rebuilds can
@@ -387,7 +391,8 @@ access (the output directory must not already exist):
 
 ```sh
 go run scripts/publish-release.go --input dist/release-input \
-  --output dist/release-assets --version 1.1.0 --commit FULL_COMMIT_SHA
+  --output dist/release-assets --version 1.1.0 --commit FULL_COMMIT_SHA \
+  --notes dist/release-notes.md   # optional preview of the release description
 ```
 
 The container packaging checks can also be run locally with Docker and Go:
