@@ -6,7 +6,7 @@ metadata, safe staged writes, and support for the existing target platforms.
 
 ## Development
 
-Install Go 1.22 or later. Clone your fork and create a branch for the change.
+Install Go 1.27 or later. Clone your fork and create a branch for the change.
 The normal build and checks are:
 
 ```sh

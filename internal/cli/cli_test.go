@@ -58,7 +58,7 @@ func TestWorkflowAndFailureSafety(t *testing.T) {
 	if e != nil {
 		t.Fatal(e, string(out))
 	}
-	cfg := filepath.Join(tools, "kokoro.json")
+	cfg := filepath.Join(tools, "book.json")
 	source := filepath.Join(root, "book.md")
 	os.WriteFile(cfg, []byte(`{"album":"A Book","author":"Author","narrator":"Reader","source":"book.md"}`), 0644)
 	os.WriteFile(source, []byte("# Chapter 1: First\nOne\n# Chapter 2: Second\nTwo\n"), 0644)
@@ -116,12 +116,12 @@ func TestWorkflowAndFailureSafety(t *testing.T) {
 
 func TestFlatPartWorkflow(t *testing.T) {
 	root := t.TempDir()
-	for _, name := range []string{"part1_stormwind.opus", "part9_stormwind.flac", "part9_stormwind.opus"} {
+	for _, name := range []string{"part1_bookname.opus", "part9_bookname.flac", "part9_bookname.opus"} {
 		if e := os.WriteFile(filepath.Join(root, name), nil, 0644); e != nil {
 			t.Fatal(e)
 		}
 	}
-	path := filepath.Join(root, "part1_stormwind.opus")
+	path := filepath.Join(root, "part1_bookname.opus")
 	title, n, total, e := partIdentity(path, "auto", map[string][]string{"title": {"The Storm Lord — Part 1: Opening"}})
 	if e != nil || n != 1 || total != 9 || title != "The Storm Lord — Part 1: Opening" {
 		t.Fatal(title, n, total, e)

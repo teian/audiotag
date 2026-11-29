@@ -53,7 +53,7 @@ Options (may appear before or after filenames):
   --progress MODE       auto (terminal only), always, or never; writes to stderr
   --no-progress         Disable write progress
   --output FILE         Export JSON or extract front cover (one audio file)
-  --config FILE         Audiobook JSON, compatible with tools/kokoro.json
+  --config FILE         Audiobook JSON (see examples/book.json)
   --part-from SOURCE    auto (default), folder, title, or filename
   --transcript FILE     Markdown '# Chapter N: Title' or '## Chapter N — Title'
   --chapter-range N-M   Limit transcript; otherwise infer from audio filename

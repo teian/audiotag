@@ -8,7 +8,7 @@ docker run --rm \
  -e VERSION="${VERSION:-1.0.0}" -e SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}" \
  -e GOTOOLCHAIN="$(go env GOVERSION)" \
  -v "$PWD/dist/ci/alpine-source.tar.gz:/source.tar.gz:ro" \
- -v "$PWD/dist/apk:/out" alpine:3.22 sh -eu -c '
+ -v "$PWD/dist/apk:/out" alpine:3.24 sh -eu -c '
  apk add --no-cache alpine-sdk go ffmpeg bash zsh fish
  adduser -D builder
  addgroup builder abuild

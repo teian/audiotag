@@ -19,7 +19,7 @@ Start with [build and run](#build-and-run), explore the
 
 ## Build and run
 
-Go 1.22 or later:
+Go 1.27 or later:
 
 ```sh
 go build -buildvcs=false -o dist/audiotag ./cmd/audiotag
@@ -141,16 +141,18 @@ audiotag set book.flac --set title=Opening --json --no-progress
 
 ## Audiobook workflow
 
-The workflow follows the conventions in the Nextcloud audiobook scripts:
+`audiotag audiobook` tags a whole book from one JSON config, the folder layout,
+and optional Markdown transcripts:
 
-* Book config assigns album, author to artist/albumartist, narrator to
-  composer/narrator, plus genre and language (defaults to `eng`). Extra rendering
-  settings in a `kokoro.json` are accepted and ignored by tagging. Album-only
-  renderer configs are accepted; absent author/narrator fields preserve existing
-  attribution. Stormwind-style `source_template` supports `{n}` part substitution.
+* The book config assigns album, author to artist/albumartist, narrator to
+  composer/narrator, plus genre and language (defaults to `eng`). Unknown keys,
+  such as settings for the tool that rendered the audio, are accepted and
+  ignored. Album-only configs are accepted; absent author/narrator fields
+  preserve existing attribution. A `source_template` supports `{n}` part
+  substitution for books with one transcript per part.
 * Automatic part detection prefers the nearest `Part N ...` folder, which
-  supplies title and track number. For flat books such as Stormwind, it uses
-  the existing Part title or a `part1_stormwind` filename. The highest
+  supplies title and track number. For flat books without Part folders, it uses
+  the existing Part title or a `part1_bookname` filename. The highest
   sibling Part folder or flat audio filename number supplies `tracktotal`,
   including gaps in numbering.
 * `--part-from title` reads Part N from the existing title, while still deriving
@@ -159,23 +161,25 @@ The workflow follows the conventions in the Nextcloud audiobook scripts:
 * Markdown headings `# Chapter N: Title` and `## Chapter N — Title` become
   full transcripts in `lyrics`. A chapter range comes from `Chapter 155-200`
   in the filename, or `--chapter-range 155-200`.
-* A matching `.render.json` supplies its source Markdown if available, with the
-  same local-basename fallback as the Python workflow. Otherwise config `source`
-  is resolved relative to the book root (the parent of `tools/`). Use
-  `--transcript` to override. Ambiguous sources or missing requested chapters
-  are rejected.
+* A `.render.json` manifest covering the chapter range supplies its source
+  Markdown: a file with the same basename beside the manifest is preferred,
+  otherwise the recorded path is resolved relative to the book root. Without a
+  manifest, config `source` is resolved relative to the book root, which is the
+  config's directory, or its parent if the config is in a `tools/` directory.
+  Use `--transcript` to override. Ambiguous sources or missing requested
+  chapters are rejected.
 * Recursive discovery skips hidden/build directories and `.tagging.` files.
   Other formats in the same book receive the same metadata.
 
 ```sh
 # Preview first; this does not change files.
-audiotag audiobook --config ./tools/kokoro.json --recursive --dry-run .
+audiotag audiobook --config ./book.json --recursive --dry-run .
 
 # Apply book identity and available transcripts to all supported audio copies.
-audiotag audiobook --config ./tools/kokoro.json --recursive --backup .
+audiotag audiobook --config ./book.json --recursive --backup .
 
 # Explicit transcript and chapter manifest for a particular part.
-audiotag audiobook --config ./tools/kokoro.json \
+audiotag audiobook --config ./book.json \
   --transcript ./book.md --chapter-range 155-200 \
   --chapters './Part 1/Chapter 155-200.render.json' \
   --cover cover.jpg './Part 1/flac/Chapter 155-200.flac'
@@ -338,20 +342,20 @@ Format references: [FLAC RFC 9639](https://www.rfc-editor.org/rfc/rfc9639.html),
 [Build and test](.github/workflows/ci.yml) runs on pushes, pull requests, and
 manual dispatch. It checks Go formatting and vet, runs race tests on Linux,
 macOS, and Windows, and validates real containers with FFmpeg/FFprobe. Linux
-also tests the minimum Go 1.22 version and all three shell completions.
+also tests the minimum Go 1.27 version and all three shell completions.
 
 After tests pass, CI cross-builds all 18 release targets, verifies archive
 checksums, builds DEB/RPM/APK/Nix packages, and uploads downloadable artifacts.
 Alpine and Nix packages are smoke-tested in disposable containers, including a
 fresh-store import of the Nix export. DEB and RPM packages cover all six Linux
 architectures; APK and Nix exports currently target x86_64.
-Actions use the latest stable releases verified on 2026-10-07: Checkout 7.0.1,
-Setup Go 7.0.0, Upload Artifact 7.0.1, and Download Artifact 8.0.1. They are pinned
+Actions use the latest stable releases verified on 2026-11-29: Checkout 7.0.1,
+Setup Go 7.1.0, Upload Artifact 7.0.2, and Download Artifact 8.0.2. They are pinned
 to full commit hashes; weekly Dependabot updates keep those pins current.
 Build jobs need only read access. No secrets are needed for pull-request builds.
 Production builds and native tests select the latest stable Go through Setup Go
-(`stable`, currently Go 1.27.1). Alpine uses that same toolchain; Nix uses
-Nixpkgs' `buildGoLatestModule`. The additional Go 1.22 test checks minimum-version
+(`stable`, currently Go 1.27.4). Alpine uses that same toolchain; Nix uses
+Nixpkgs' `buildGoLatestModule`. The additional Go 1.27 test checks minimum-version
 compatibility.
 
 [Publish release](.github/workflows/release.yml) runs when a stable
