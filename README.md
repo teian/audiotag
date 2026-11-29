@@ -339,8 +339,8 @@ Format references: [FLAC RFC 9639](https://www.rfc-editor.org/rfc/rfc9639.html),
 
 ## GitHub Actions
 
-[Build and test](.github/workflows/ci.yml) runs on pushes, pull requests, and
-manual dispatch. It checks Go formatting and vet, runs race tests on Linux,
+[Build and test](.github/workflows/ci.yml) runs on pushes to `main`, pull
+requests, and manual dispatch. It checks Go formatting and vet, runs race tests on Linux,
 macOS, and Windows, and validates real containers with FFmpeg/FFprobe. Linux
 also tests the minimum Go 1.27 version and all three shell completions.
 

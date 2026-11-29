@@ -3,7 +3,8 @@ name: Build and test
 on:
   push:
     # A tag filter alone would stop branch pushes from starting this workflow.
-    branches: ['**']
+    # Other branches are tested through their pull requests.
+    branches: [main]
     tags-ignore: ['v*'] # Stable releases run this workflow through release.yml.
   pull_request:
   workflow_dispatch:
